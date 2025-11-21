@@ -1,8 +1,13 @@
 package com.dam.mvvm_basic
 
 import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -10,9 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * Interfaz de usuario
@@ -21,28 +27,52 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun IU(miViewModel: MyViewModel) {
+    // para que sea mas facil la etiqueta del log
+    val TAG_LOG: String = "miDebug"
+
+    // variable para el estado del boton
+    val estadoActual = miViewModel.estadoActual.collectAsState().value
+
+
     // botones en horizontal
+    Column(
+        modifier= Modifier.fillMaxWidth().fillMaxHeight().padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceAround)
+    {
+        Column {
+            Row {
+                // creo un boton rojo
+                Boton(miViewModel, Colores.CLASE_ROJO, estadoActual)
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        // creo un boton rojo
-        Boton(miViewModel, Colores.CLASE_ROJO)
+                // creo un boton verde
+                Boton(miViewModel, Colores.CLASE_VERDE, estadoActual)
+            }
+            Row {
+                // creo un boton azul
+                Boton(miViewModel, Colores.CLASE_AZUL, estadoActual)
 
-        // creo un boton verde
-        Boton(miViewModel, Colores.CLASE_VERDE)
-
-        // creo un boton azul
-        Boton(miViewModel, Colores.CLASE_AZUL)
-
-        // creo un boton amarillo
-        Boton(miViewModel, Colores.CLASE_AMARILLO)
-
+                // creo un boton amarillo
+                Boton(miViewModel, Colores.CLASE_AMARILLO, estadoActual)
+            }
+        }
         // creao boton Start
-        Boton_Start(miViewModel, Colores.CLASE_START)
+        Boton_Start(miViewModel, Colores.CLASE_START, estadoActual)
+        Texto_Estados(estadoActual)
     }
 }
 
 @Composable
-fun Boton(miViewModel: MyViewModel, enum_color: Colores) {
+fun Texto_Estados(actual: Estados) {
+    Text(
+        text = "Estado actual: ${actual.name}",
+        fontSize = 20.sp,
+        modifier = Modifier.padding(10.dp)
+    )
+}
+
+@Composable
+fun Boton(miViewModel: MyViewModel, enum_color: Colores, estadoActual: Estados) {
 
     // para que sea mas facil la etiqueta del log
     val TAG_LOG: String = "miDebug"
@@ -51,10 +81,12 @@ fun Boton(miViewModel: MyViewModel, enum_color: Colores) {
     Spacer(modifier = Modifier.size(10.dp))
 
     Button(
+        enabled = estadoActual.boton_activo,
         // utilizamos el color del enum
         colors =  ButtonDefaults.buttonColors(enum_color.color),
         onClick = {
             Log.d(TAG_LOG, "Dentro del boton: ${enum_color.ordinal}")
+            Log.d(TAG_LOG, "Dentro del boton - Estado: ${estadoActual.ordinal}")
             miViewModel.comprobar(enum_color.ordinal)
                   },
         modifier = Modifier
@@ -66,17 +98,22 @@ fun Boton(miViewModel: MyViewModel, enum_color: Colores) {
 }
 
 @Composable
-fun Boton_Start(miViewModel: MyViewModel, enum_color: Colores) {
+fun Boton_Start(miViewModel: MyViewModel, enum_color: Colores, estadoActual: Estados) {
 
     // para que sea mas facil la etiqueta del log
     val TAG_LOG: String = "miDebug"
+
+    // variable para el estado del boton
+    var _activo = estadoActual.start_activo
+
     // separador entre botones
     Spacer(modifier = Modifier.size(40.dp))
     Button(
+        enabled = _activo,
         // utilizamos el color del enum
         colors =  ButtonDefaults.buttonColors(enum_color.color),
         onClick = {
-            Log.d(TAG_LOG, "Dentro del Start")
+            Log.d(TAG_LOG, "Dentro del Start - Estado: ${estadoActual.ordinal}")
             miViewModel.crearRandom()
         },
         modifier = Modifier
@@ -85,14 +122,4 @@ fun Boton_Start(miViewModel: MyViewModel, enum_color: Colores) {
         // utilizamos el texto del enum
         Text(text = enum_color.txt, fontSize = 10.sp)
     }
-}
-
-/**
- * Preview de la interfaz de usuario
- */
-
-@Preview(showBackground = true)
-@Composable
-fun IUPreview() {
-    IU(MyViewModel())
 }
